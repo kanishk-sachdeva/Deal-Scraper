@@ -122,7 +122,7 @@ def get_flipkart_url(url):
 
 def getlink(link):
     try:
-        api_key = 'AIzaSyA-0APSMxy1NUaNnE3zlJDurApSIxkEAMo'
+        api_key = os.environ["FIREBASE_API_KEY"]
         domain = 'TheBatBall.page.link'
         timeout = 10
         dl = DynamicLinks(api_key, domain, timeout)
@@ -146,7 +146,7 @@ def getlink(link):
 
 def get_tags(text):
     try:
-        apikeys = ['sbCAKkmDXLeVFlwUggchzrfi6QPxiVxQ8TOR2WSTZ6o', 'AB9epViJqge4rlRnNhLDkqKQamt43cJVNL64awyFzb4']
+        apikeys = [os.environ["PARALLEL_DOTS_API_KEY"]]
         apikey = random.choice(apikeys)
 
         paralleldots.set_api_key(apikey)
