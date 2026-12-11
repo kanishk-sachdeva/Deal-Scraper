@@ -64,7 +64,7 @@ def add_to_firestore(id,desi_id,title,discount_price,original_price,percent_off,
 myclient = pymongo.MongoClient(os.environ["MONGO_URI"])
 mydb = myclient["wpdeals"]["id"]
 
-bot = telebot.TeleBot("1253877355:AAFa9jQklf81eRJy84mRuni-FQ0Cl_-OyCI")
+bot = telebot.TeleBot(os.environ["TELEGRAM_TOKEN"])
 
 from urllib.parse import urlparse, urlunparse
 
