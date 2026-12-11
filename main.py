@@ -1,5 +1,6 @@
+import json
 from decimal import Decimal
-import time, json
+import os, time, json
 import paralleldots
 from firebase_dynamic_links import DynamicLinks
 
@@ -15,18 +16,10 @@ from rfc3339 import rfc3339
 import telebot, random
 import urllib.parse,pymongo
 
-data = {
-        "type": "service_account",
-        "project_id": "proxxdeals",
-        "private_key_id": "231214b8b3b7bcf7ab69239c7fe82a0ab56727fa",
-        "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDK0zkf5Yw+6lOf\nktsWhkPUBRsN8LdC5E1TlE99sb9iEnmyhwVzK3/Y9obCLOtx9xHtLUkFQ0k7sjh/\n788umV7Y17jGqIuIq9wZiH+Gk1QJZnH+SpXZUhwE3dO2a1iaFcRvOU3l1XR+ZIOE\nddVFyr8Tygap6N4BJUySgRMlDJfGqj0PggvpG6+wOUcYAEcLWeO2kK7GLl205mZ+\n8Rcgn9vUu6GAqg27fbsWFAv/KJSqnmdQnuQA85AU4BVWf8pLfOxdmueaiHj4t07n\nUpiCtxlrdw/57voaI25NnrmHOx8bJBjNrFDISBqhci0DTDVj8BpZzCLeNFbgTLFL\nekKnyzStAgMBAAECggEAT1fo6WrtfbFCTFLxRPL6NsdWiZIIxvCztUX4AMZXhYCP\nvgCm56J1LYVnOy/CXT9Xcm58OcRUMjeqdZX0+RhDa9Wb8Y7+otUEUbK9nIIm5lR+\ntIkt7Kl7z4WNrDd7Hi/0u8Pxjr79hvJAJsHH0DkbnZyzFaXErzMNrOQ0fpJaD3tY\nA6Bfjns+ReE4gBoU4pC2ohdsxp2y0RgB0dV1yyq8uj0FuC7Lpd85Mf/U2Uy3Kk2W\n1HvCs2/4HIjm4ZT6zuhYrrkTlU358abq3B9n7MY8nrqCGSaMAjKVba77yqk8UiYV\nsGfGsyfKUquRD9gMECp2EsD7q4Q3iS1FOofJky8HCwKBgQDmd5UOdpciGqerycur\nMr9iRNXaRvGdg3zR8fBmNVBR7QTq/mPWQ/uIWZmA3LmjT1CDuat474SYdUeBKfQ5\noIIDwwblkk5lngxLqLcN3q0Qt3DXwZfkH/neXKLhK/pArVpMFMEGS0Hjx+u5abNL\nttA0D0Nu94rttp2iKEO1rtbfGwKBgQDhS6snlkmSaTQuAeLwRBcQ8i0S9ILCRaUB\nDGc9VlQgxj2BgmyFshBowUBdgAK6BwuOC1MQ99WSTULwqecm7IXGN+9gQ+nwxL+/\nR1okUugLesB9DXtEKX9BZ1nsLlQ0qef6JBKOsbPD50qIMhpS/CDuQJkVogNxgbTy\nSrM41L3P1wKBgF35VtMt8hRa8BGxWBX3vGgyj0zQ7sZ+jhABajgS9yxgzEeR8V22\nHMONXXVZC20W80qzE8NdTyDneX+mfspcs4cbKB3GGad/2Z2kLvg92y3czut7KhdA\nHp/YACZ2yzVCOnaZY9fQKg7aPzk8a3qtEZqYurNtxr2FYCN17Z4Qq9cPAoGBAM4x\nPrfAaB1Dg6oHt/dFmga8XlxWw8Whj95hx6rvc5d7V5dMEp5Z1YLKO2pXWid/gyfB\nXYjOCf0YEQfJt/B70AMV9lMYVOcyantZhjpwVkcLVVgeGo7Lm9f0CuyJii+YwOLC\nWOmX4XqOGDyF/mmsr0begDy4RoZ/u2d0zopYyk+JAoGBAJWq2mIWZm1HJff05S9t\n2lLryT8GxKT2cOG0qXeVZpcElihLcaC6SXBpVHJL5H2arRCkWfmCknM5mzXizzJz\ndZ+VaDjiatm23iNy7D6wYO0xpRZWR6kKeN7qndOIzfCCU4Ry/ElqaYLVeJIZBoTS\n3lQGwNFIX26Msi/RfdvFJUII\n-----END PRIVATE KEY-----\n",
-        "client_email": "firebase-adminsdk-8ze8n@proxxdeals.iam.gserviceaccount.com",
-        "client_id": "108430852090905850813",
-        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-        "token_uri": "https://oauth2.googleapis.com/token",
-        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
-        "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/firebase-adminsdk-8ze8n%40proxxdeals.iam.gserviceaccount.com"
-    }
+# Firebase service account credentials come from a JSON key file referenced by env var.
+with open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]) as _cred_file:
+    data = json.load(_cred_file)
+
 import firebase_admin
 from firebase_admin import credentials, firestore
 
@@ -68,7 +61,7 @@ def add_to_firestore(id,desi_id,title,discount_price,original_price,percent_off,
 #dnspython important requirement for pymongo
 
 
-myclient = pymongo.MongoClient("mongodb+srv://kanu00047:Theindian%2337@cluster0.hnbfn.mongodb.net")
+myclient = pymongo.MongoClient(os.environ["MONGO_URI"])
 mydb = myclient["wpdeals"]["id"]
 
 bot = telebot.TeleBot("1253877355:AAFa9jQklf81eRJy84mRuni-FQ0Cl_-OyCI")
@@ -265,7 +258,7 @@ def dealsmaker(link):
             else:
                 storelink = ''
 
-            wp = Client('https://thebatball.com/xmlrpc.php', 'kanu00047', 'OAHX 7H6o ePzb Sisw 2f4w MvJN')
+            wp = Client('https://thebatball.com/xmlrpc.php', os.environ['WP_USER'], os.environ['WP_APP_PASSWORD'])
 
             try:
                 response = requests.get(imagelink)
