@@ -64,7 +64,7 @@ def add_to_firestore(id,desi_id,title,discount_price,original_price,percent_off,
 myclient = pymongo.MongoClient(os.environ["MONGO_URI"])
 mydb = myclient["wpdeals"]["id"]
 
-bot = telebot.TeleBot(os.environ["TELEGRAM_TOKEN"])
+bot = telebot.TeleBot("1253877355:AAFa9jQklf81eRJy84mRuni-FQ0Cl_-OyCI")
 
 from urllib.parse import urlparse, urlunparse
 
@@ -196,10 +196,9 @@ def dealsmaker(link):
 
         if mydoc == None:
 
-            post_# Firebase service account credentials come from a JSON key file referenced by env var.
-with open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]) as _cred_file:
-    data = json.load(_cred_file)
-
+            post_data = {
+                'id': '{}'.format(id1),
+            }
             result = mydb.insert_one(post_data)
             storename = ""
 
