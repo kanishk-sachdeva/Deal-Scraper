@@ -16,21 +16,33 @@ from rfc3339 import rfc3339
 import telebot, random
 import urllib.parse,pymongo
 
-# Firebase service account credentials come from a JSON key file referenced by env var.
-with open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]) as _cred_file:
-    data = json.load(_cred_file)
-
 import firebase_admin
 from firebase_admin import credentials, firestore
 
-cred = credentials.Certificate(data)
-firebase_admin.initialize_app(cred, {"databaseURL": "https://ProXXDeals.firebaseio.com/"})
+# Runtime services are initialized only when the scraper is executed.
+db = None
+doc_ref = None
+mydb = None
+bot = None
 
-db = firestore.client()
+
+def initialize_services():
+    global db, doc_ref, mydb, bot
+
+    # Firebase service account credentials come from a JSON key file referenced by env var.
+    with open(os.environ["GOOGLE_APPLICATION_CREDENTIALS"]) as _cred_file:
+        data = json.load(_cred_file)
+
+    cred = credentials.Certificate(data)
+    if not firebase_admin._apps:
+        firebase_admin.initialize_app(cred, {"databaseURL": "https://ProXXDeals.firebaseio.com/"})
+    db = firestore.client()
+    doc_ref = db.collection(u'deals')
+    myclient = pymongo.MongoClient(os.environ["MONGO_URI"])
+    mydb = myclient["wpdeals"]["id"]
+    bot = telebot.TeleBot(os.environ["TELEGRAM_TOKEN"])
 
 # timestamp = u'timestamp': firestore.SERVER_TIMESTAMP
-
-doc_ref = db.collection(u'deals')
 def add_to_firestore(id,desi_id,title,discount_price,original_price,percent_off,details,top_deal_bool,hotness_level,deal_link,image_link,shortlink,expiry_date,category_dict,store_name,tbb_link,tags_dict,category_map,category_permalinks):
 
     doc_ref.document(str(id)).set({
@@ -60,11 +72,6 @@ def add_to_firestore(id,desi_id,title,discount_price,original_price,percent_off,
 
 #dnspython important requirement for pymongo
 
-
-myclient = pymongo.MongoClient(os.environ["MONGO_URI"])
-mydb = myclient["wpdeals"]["id"]
-
-bot = telebot.TeleBot(os.environ["TELEGRAM_TOKEN"])
 
 from urllib.parse import urlparse, urlunparse
 
@@ -468,43 +475,45 @@ allinoneparams = "?fields=id,is_created_from_merchant_hub,is_current_user_allow_
 params = '?fields=id,deal_url,title,current_price,retail_price,percent_off,top_deal,image_medium,created_at,comments_count,life_time_hotness,user{id,login,image_medium,current_title},store{permalink,name,image},description,permalink,posts_count,vote_value,deal_types,view_count,app_versions,forum{forum_type},workflow_state,display_hotness_icon,referral_state'
 couponsparam = "?fields=coupon_code,id,title,coupon_type,description,discount,redemption_count,expiry_date_in_millis,share_url,store{name,image,permalink},coupon_url"
 
-for i in range(100):
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=1&per_page=100")
+if __name__ == "__main__":
+    initialize_services()
+    for i in range(100):
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=1&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=1&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=1&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=2&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=2&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=2&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=2&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=3&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=3&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=4&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=4&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=5&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=5&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=3&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=3&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=4&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=4&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=5&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=5&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=6&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=6&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=7&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=7&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=8&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=8&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=9&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=9&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=1&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=1&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=6&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=6&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=8&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home" + allinoneparams + "&type=hot&page=8&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=6&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=6&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=3&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=3&per_page=100")
 
-    dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=7&per_page=100")
+        dealsmaker("https://auth.desidime.com/v4/home/new" + allinoneparams + "&type=new&page=7&per_page=100")
